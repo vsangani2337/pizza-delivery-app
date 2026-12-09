@@ -1,0 +1,608 @@
+@import "../../styles/orderFilters.css";
+
+/* ============================================================
+   Admin Orders — full redesign
+   ============================================================ */
+
+.admin-orders {
+  animation: fadeInUp 0.4s ease forwards;
+}
+
+.admin-orders.page {
+  min-height: 0;
+  padding-bottom: 40px;
+}
+
+.admin-orders h1 {
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  margin-bottom: 0;
+  color: var(--text-primary);
+}
+
+.admin-orders-subtitle {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin-bottom: 36px;
+}
+
+/* ── Filter pills ── */
+.admin-orders .orders-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: nowrap;
+  margin: 16px 0;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  font-family: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: var(--lh-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-orders .orders-toolbar .search-bar input,
+.admin-orders .orders-toolbar .search-bar input::placeholder,
+.orders-toolbar .orders-date-filter,
+.orders-date-display {
+  font: inherit;
+  font-variant-numeric: inherit;
+}
+
+.orders-date-filter::-webkit-datetime-edit,
+.orders-date-filter::-webkit-datetime-edit-fields-wrapper,
+.orders-date-filter::-webkit-datetime-edit-text,
+.orders-date-filter::-webkit-datetime-edit-day-field,
+.orders-date-filter::-webkit-datetime-edit-month-field,
+.orders-date-filter::-webkit-datetime-edit-year-field {
+  font: inherit;
+  font-variant-numeric: inherit;
+}
+
+.admin-orders .orders-toolbar .search-bar {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+  flex: 1 1 auto;
+  min-width: 200px;
+  max-width: none;
+  height: var(--control-h);
+}
+
+.admin-orders .orders-toolbar .orders-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: block;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.admin-orders .orders-toolbar .search-bar:focus-within .orders-search-icon {
+  color: var(--primary);
+}
+
+.admin-orders .orders-toolbar .search-bar input {
+  appearance: none;
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 14px 0 40px;
+  box-sizing: border-box;
+  font-size: var(--fs-sm);
+  text-overflow: ellipsis;
+}
+
+.admin-orders .orders-toolbar .search-bar input::placeholder {
+  color: var(--text-secondary);
+}
+
+.admin-orders .orders-toolbar .search-bar button {
+  margin-inline-end: 4px;
+}
+
+.orders-date-field {
+  position: relative;
+  flex: 0 0 170px;
+  width: 170px;
+  min-width: 0;
+}
+
+.orders-date-filter {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-h);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: transparent;
+  padding: 0 12px;
+  color-scheme: dark;
+}
+
+.orders-date-filter::-webkit-datetime-edit {
+  opacity: 0;
+}
+
+.orders-date-display {
+  position: absolute;
+  inset-inline-start: 13px;
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.orders-date-field.has-date .orders-date-display {
+  color: var(--text-primary);
+}
+
+.orders-date-field:not(.has-date) .orders-date-filter:focus {
+  color: var(--text-primary);
+}
+
+.orders-date-field:not(.has-date) .orders-date-filter:focus::-webkit-datetime-edit {
+  opacity: 1;
+}
+
+.orders-date-field:not(.has-date) .orders-date-filter:focus + .orders-date-display {
+  visibility: hidden;
+}
+
+.orders-date-field.has-date .orders-date-filter {
+  padding-inline-end: 38px;
+}
+
+.orders-date-clear {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: var(--fs-lg)/var(--lh-icon) var(--font-body);
+}
+
+.orders-date-clear:hover {
+  background: var(--border);
+  color: var(--text-primary);
+}
+
+/* ── Order cards ── */
+.admin-order-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  transition: all var(--t);
+  animation: fadeInUp 0.35s ease forwards;
+  overflow: hidden;
+}
+
+.admin-order-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--primary), var(--primary-light));
+  opacity: 0;
+  transition: opacity var(--t);
+}
+
+.admin-order-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+  transform: translateY(-2px);
+}
+
+.admin-order-card:hover::before {
+  opacity: 1;
+}
+
+/* ── Order header: avatar + customer info + badge ── */
+.admin-order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-order-customer,
+.admin-order-identity,
+.admin-order-contact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.admin-order-contact {
+  flex: none;
+  white-space: nowrap;
+}
+
+.admin-order-identity strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-order-header .order-badge-group {
+  flex: none;
+  gap: var(--space-2);
+}
+
+.admin-order-header :is(.badge, .payment-badge, .order-type-badge) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.admin-order-header :is(.payment-badge, .order-type-badge) svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.admin-order-header .order-type-badge {
+  color: var(--text-primary);
+}
+
+@media (width < 900px) {
+  .admin-order-header,
+  .admin-order-customer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .admin-order-header .order-badge-group {
+    max-width: 100%;
+  }
+}
+
+.admin-order-id {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+}
+
+.admin-order-avatar {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+}
+
+.admin-order-customer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-order-customer strong {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: var(--lh-body);
+}
+
+.admin-order-customer strong,
+.admin-order-customer small {
+  overflow-wrap: anywhere;
+}
+
+.admin-order-customer small {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+  line-height: var(--lh-body);
+}
+
+/* ── Pizza details ── */
+.admin-order-pizza-name {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.admin-order-pizza:has(+ .admin-order-pizza-name) {
+  margin-bottom: 16px;
+}
+
+
+.admin-order-pizza {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 13px 15px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.admin-order-pizza > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.admin-order-pizza > div span {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+/* ── Footer: price + status selector ── */
+.admin-order-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-order-footer > span {
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.admin-order-status-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-order-status-group label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ── Status select ── */
+.status-select {
+  min-height: var(--control-h);
+  padding: 9px 16px;
+  border-radius: var(--radius-xl);
+  border: 1.5px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--t);
+  font-family: var(--font-body);
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a8a9a' stroke-width='1.5' fill='none' fill-rule='evenodd'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 32px;
+}
+
+.status-select:hover {
+  border-color: var(--primary);
+}
+
+.status-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.status-select:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.status-select:disabled[title="Final status"] {
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.status-saving {
+  color: var(--primary);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-placed    { background: color-mix(in srgb, var(--info) 12%, transparent); color: var(--info); }
+.badge-received  { background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); }
+.badge-kitchen   { background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary); }
+.badge-delivery  { background: color-mix(in srgb, var(--purple) 12%, transparent); color: var(--purple); }
+.badge-delivered { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
+
+/* ── Empty state ── */
+.admin-orders-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 64px 20px;
+  color: var(--text-secondary);
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-xl);
+}
+
+.admin-orders-empty span {
+  font-size: var(--fs-3xl);
+}
+
+/* ── Loading state ── */
+.admin-orders-loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 40vh;
+  font-size: var(--fs-illustration);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.admin-empty-state {
+  min-height: 200px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  padding: 28px 20px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.admin-empty-state h3 {
+  font-size: var(--fs-lg);
+}
+
+.admin-empty-state p {
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+html[data-theme="light"] .orders-date-filter {
+  color-scheme: light;
+}
+
+@media (width < 1100px) {
+  .admin-orders .orders-toolbar {
+    flex-wrap: wrap;
+  }
+}
+
+@media (width < 600px) {
+  .admin-orders .orders-toolbar .search-bar,
+  .orders-date-field {
+    flex-basis: 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-orders h1 { font-size: var(--fs-2xl); }
+  .admin-order-card {
+    padding: 16px;
+  }
+  .admin-order-header {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+  }
+  .admin-order-pizza { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px; overflow-wrap: anywhere; }
+  .admin-order-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .admin-order-status-group { width: 100%; justify-content: space-between; }
+}
+html[data-theme="light"] .badge-placed,
+html[data-theme="light"] .badge-received,
+html[data-theme="light"] .badge-kitchen,
+html[data-theme="light"] .badge-delivery,
+html[data-theme="light"] .badge-delivered {
+  color: var(--text-primary);
+}
+
+.order-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-bg) 60%, transparent);
+}
+
+.order-confirm-dialog {
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.order-confirm-dialog p {
+  margin-top: 8px;
+  color: var(--text-secondary);
+}
+
+.order-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.order-confirm-actions .btn {
+  min-height: var(--control-h);
+}
+
+.admin-order-customer .admin-order-phone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
